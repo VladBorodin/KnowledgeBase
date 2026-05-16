@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Lesson Chat</title>
+
+	<!-- Tailwind CDN -->
+	<script src="https://cdn.tailwindcss.com"></script>
+
+	<script>
+		tailwind.config = {
+			theme: {
+				extend: {
+					colors: {
+						beige: {
+							50: "#faf7f0",
+							100: "#f5efdf",
+							200: "#ead9b7",
+							300: "#dec08c",
+							400: "#cfab6e",
+							500: "#b98e52",
+							600: "#9b6f3f",
+							700: "#7b5331",
+							800: "#593b24",
+							900: "#3d2818"
+						}
+					},
+					boxShadow: {
+						soft: "0 12px 30px rgba(0,0,0,0.10)"
+					}
+				}
+			}
+		};
+	</script>
+</head>
+
+<body class="min-h-screen bg-beige-50 text-beige-900">
+	<div class="min-h-screen flex flex-col">
+
+		<!-- Top bar -->
+		<header class="sticky top-0 z-40 bg-beige-50/80 backdrop-blur border-b border-beige-200">
+			<div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+				<div class="flex items-center gap-3">
+					<div class="w-9 h-9 rounded-2xl bg-beige-200 border border-beige-300 flex items-center justify-center shadow-soft">
+						<span class="font-semibold">LC</span>
+					</div>
+					<div class="leading-tight">
+						<div class="font-semibold">Lesson Chat</div>
+						<div class="text-xs text-beige-700">
+							API: <span class="font-mono" id="apiBaseText"></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="flex items-center gap-2">
+					<a id="docsLink" class="text-sm px-3 py-2 rounded-xl border border-beige-200 hover:bg-beige-100 transition" href="#" target="_blank">/docs</a>
+					<span id="whoamiPill" class="text-xs px-3 py-1.5 rounded-full border border-beige-200 bg-white">не авторизован</span>
+				</div>
+			</div>
+		</header>
+
+		<!-- Auth view -->
+		<section id="authView" class="flex-1 grid place-items-center px-4 py-10">
+			<div class="w-full max-w-4xl bg-white rounded-3xl border border-beige-200 shadow-soft overflow-hidden">
+				<div class="px-6 py-4 bg-beige-100 border-b border-beige-200 flex items-center justify-between gap-3">
+					<div class="font-semibold">Вход / регистрация</div>
+					<div class="text-xs text-beige-700">
+						JWT хранится в <span class="font-mono">localStorage</span>
+					</div>
+				</div>
+
+				<div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+					<div class="space-y-5">
+						<div>
+							<label class="text-sm text-beige-700">API Base URL</label>
+							<input id="apiBase" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+								placeholder="Например: http://127.0.0.1:8000" />
+							<div class="mt-2 text-xs text-beige-700">
+								Если пусто - используется <span class="font-mono">window.location.origin</span> (удобно, если раздаёшь HTML через тот же FastAPI).
+							</div>
+						</div>
+
+						<div class="h-px bg-beige-200"></div>
+
+						<div class="space-y-3">
+							<div class="font-semibold">Логин</div>
+							<div>
+								<label class="text-sm text-beige-700">Email или username</label>
+								<input id="loginField" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+									placeholder="email или username" />
+							</div>
+							<div>
+								<label class="text-sm text-beige-700">Пароль</label>
+								<input id="loginPassword" type="password" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+									placeholder="password" />
+							</div>
+							<div class="flex gap-2">
+								<button id="btnLogin" class="px-4 py-2 rounded-xl bg-beige-200 hover:bg-beige-300 border border-beige-300 transition">Войти</button>
+								<button id="btnCheckMe" class="px-4 py-2 rounded-xl bg-white hover:bg-beige-50 border border-beige-200 transition">Проверить /auth/me</button>
+							</div>
+						</div>
+
+						<div class="h-px bg-beige-200"></div>
+
+						<div class="space-y-3">
+							<div class="font-semibold">Регистрация</div>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+								<div>
+									<label class="text-sm text-beige-700">Email</label>
+									<input id="regEmail" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+										placeholder="test@example.com" />
+								</div>
+								<div>
+									<label class="text-sm text-beige-700">Username</label>
+									<input id="regUsername" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+										placeholder="vlad" />
+								</div>
+							</div>
+							<div>
+								<label class="text-sm text-beige-700">Пароль</label>
+								<input id="regPassword" type="password" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+									placeholder="password" />
+							</div>
+							<button id="btnRegister" class="px-4 py-2 rounded-xl bg-white hover:bg-beige-50 border border-beige-200 transition">Зарегистрироваться</button>
+						</div>
+					</div>
+
+					<div class="space-y-3">
+						<div class="font-semibold">Логи</div>
+						<pre id="authLog" class="min-h-[220px] whitespace-pre-wrap text-xs p-3 rounded-2xl border border-beige-200 bg-beige-50 text-beige-800">Готов.</pre>
+
+						<div class="text-xs text-beige-700 leading-relaxed">
+							Используются эндпоинты:
+							<ul class="list-disc ml-5 mt-1">
+								<li><span class="font-mono">POST /auth/login</span>, <span class="font-mono">POST /auth/register</span>, <span class="font-mono">GET /auth/me</span> :contentReference[oaicite:2]{index=2}</li>
+								<li><span class="font-mono">GET /chats/</span>, <span class="font-mono">POST /chats/</span> :contentReference[oaicite:3]{index=3}</li>
+								<li><span class="font-mono">GET /messages/</span>, <span class="font-mono">GET /messages/user/{id}</span>, <span class="font-mono">POST /messages/create</span> :contentReference[oaicite:4]{index=4}</li>
+							</ul>
+						</div>
+
+						<div class="rounded-2xl border border-beige-200 bg-white p-3 text-xs text-beige-700">
+							Подсказка: если HTML открыт как <span class="font-mono">file://</span>, браузер может упереться в CORS.
+							Лучше раздавать страницу как static из FastAPI или открыть на том же домене, где API.
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Chat view -->
+		<section id="chatView" class="flex-1 hidden">
+			<div class="max-w-7xl mx-auto w-full flex-1 p-4">
+				<div class="w-full min-h-[calc(100vh-74px)] bg-white border border-beige-200 rounded-3xl shadow-soft overflow-hidden grid grid-cols-1 lg:grid-cols-[360px_1fr]">
+
+					<!-- Sidebar -->
+					<aside class="border-r border-beige-200 bg-beige-50">
+						<!-- Profile top-left -->
+						<div class="p-4 border-b border-beige-200 bg-white">
+							<div class="flex items-center justify-between gap-3">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 rounded-2xl bg-beige-200 border border-beige-300 flex items-center justify-center">
+										<span class="font-semibold" id="avatarText">U</span>
+									</div>
+									<div class="leading-tight">
+										<div class="font-semibold" id="profileName">Профиль</div>
+										<div class="text-xs text-beige-700" id="profileMeta">—</div>
+									</div>
+								</div>
+
+								<div class="relative">
+									<button id="btnProfileMenu" class="px-3 py-2 rounded-xl border border-beige-200 bg-white hover:bg-beige-50 transition">
+										<span class="text-sm">⋯</span>
+									</button>
+									<div id="profileMenu" class="hidden absolute right-0 mt-2 w-44 rounded-2xl border border-beige-200 bg-white shadow-soft overflow-hidden">
+										<button id="btnSettings" class="w-full text-left px-4 py-2 text-sm hover:bg-beige-50">Настройки</button>
+										<button id="btnLogout" class="w-full text-left px-4 py-2 text-sm hover:bg-beige-50 text-red-600">Выход</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Tabs -->
+						<div class="p-4 space-y-3">
+							<div class="flex gap-2">
+								<button id="tabChats" class="flex-1 px-3 py-2 rounded-xl border border-beige-200 bg-white hover:bg-beige-50 transition text-sm font-medium">Чаты</button>
+								<button id="tabUsers" class="flex-1 px-3 py-2 rounded-xl border border-beige-200 bg-beige-100 hover:bg-beige-200 transition text-sm font-medium">Пользователи</button>
+							</div>
+
+							<div class="flex items-center gap-2">
+								<input id="sidebarSearch" class="flex-1 px-3 py-2 rounded-xl border border-beige-200 bg-white focus:outline-none focus:ring-2 focus:ring-beige-300"
+									placeholder="Поиск..." />
+								<button id="btnReloadSidebar" class="px-3 py-2 rounded-xl border border-beige-200 bg-white hover:bg-beige-50 transition">⟳</button>
+							</div>
+
+							<!-- Lists -->
+							<div class="space-y-2">
+								<div class="text-xs text-beige-700 font-semibold">Список</div>
+								<div id="sidebarList" class="max-h-[calc(100vh-310px)] overflow-auto rounded-2xl border border-beige-200 bg-white"></div>
+							</div>
+
+							<!-- Create chat -->
+							<div class="rounded-2xl border border-beige-200 bg-white p-3 space-y-2">
+								<div class="text-xs text-beige-700 font-semibold">Создать чат (пока через JSON)</div>
+								<textarea id="chatCreateJson" class="w-full h-24 text-xs font-mono p-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"></textarea>
+								<button id="btnCreateChat" class="w-full px-3 py-2 rounded-xl bg-beige-200 hover:bg-beige-300 border border-beige-300 transition text-sm">Создать</button>
+								<div class="text-[11px] text-beige-700">
+									Эндпоинт: <span class="font-mono">POST /chats/</span> :contentReference[oaicite:5]{index=5}
+								</div>
+							</div>
+						</div>
+					</aside>
+
+					<!-- Main chat area -->
+					<section class="flex flex-col min-h-0">
+						<div class="p-4 border-b border-beige-200 bg-white flex items-center justify-between gap-3">
+							<div>
+								<div class="font-semibold" id="dialogTitle">Диалог</div>
+								<div class="text-xs text-beige-700" id="dialogSub">Выбери чат или пользователя слева</div>
+							</div>
+
+							<div class="flex items-center gap-2">
+								<button id="btnLoadAllMessages" class="px-3 py-2 rounded-xl border border-beige-200 bg-white hover:bg-beige-50 transition text-sm">Все</button>
+								<button id="btnAuto" data-on="0" class="px-3 py-2 rounded-xl border border-beige-200 bg-white hover:bg-beige-50 transition text-sm">Авто: выкл</button>
+							</div>
+						</div>
+
+						<div id="messagesBox" class="flex-1 min-h-0 overflow-auto p-4 bg-beige-50 space-y-3"></div>
+
+						<div class="p-4 border-t border-beige-200 bg-white space-y-3">
+							<div class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-2">
+								<div>
+									<label class="text-xs text-beige-700">Кому (to_user_id)</label>
+									<input id="toUserId" type="number" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+										placeholder="например: 2" />
+								</div>
+								<div>
+									<label class="text-xs text-beige-700">Сообщение</label>
+									<input id="messageText" class="mt-1 w-full px-3 py-2 rounded-xl border border-beige-200 bg-beige-50 focus:outline-none focus:ring-2 focus:ring-beige-300"
+										placeholder="Напиши сообщение..." />
+								</div>
+							</div>
+
+							<div class="flex items-center justify-between gap-3">
+								<div class="text-xs text-beige-700" id="sendHint">from_user_id будет взят из /auth/me</div>
+								<button id="btnSend" class="px-4 py-2 rounded-xl bg-beige-200 hover:bg-beige-300 border border-beige-300 transition">Отправить</button>
+							</div>
+
+							<pre id="chatLog" class="whitespace-pre-wrap text-xs p-3 rounded-2xl border border-beige-200 bg-beige-50 text-beige-800">Готов.</pre>
+						</div>
+					</section>
+
+				</div>
+			</div>
+		</section>
+
+	</div>
+
+	<script>
+		// ---------------------------
+		// Storage + state
+		// ---------------------------
+		const storage = {
+			get apiBase() { return localStorage.getItem("lessonchat_apiBase") || ""; },
+			set apiBase(v) { localStorage.setItem("lessonchat_apiBase", v || ""); },
+			get token() { return localStorage.getItem("lessonchat_token") || ""; },
+			set token(v) { localStorage.setItem("lessonchat_token", v || ""); },
+			clear() { localStorage.removeItem("lessonchat_token"); }
+		};
+
+		const state = {
+			apiBase: "",
+			me: null,
+			mode: "users", // users | chats
+			users: [],
+			chats: [],
+			selected: null, // {type: "user"|"chat", data: {...}}
+			autoTimer: null,
+			lastMessagesMode: "dialog"
+		};
+
+		function apiBaseResolved() {
+			return (state.apiBase || "").trim() || window.location.origin;
+		}
+
+		function setLog(el, text) {
+			el.textContent = text;
+		}
+
+		function setNotice(el, kind, text) {
+			// kind not used heavily (keeping simple)
+			el.textContent = text;
+		}
+
+		async function apiFetch(path, options = {}) {
+			const url = apiBaseResolved().replace(/\/$/, "") + path;
+			const headers = Object.assign(
+				{ "Content-Type": "application/json" },
+				options.headers || {}
+			);
+
+			const token = storage.token;
+			if (token) headers["Authorization"] = "Bearer " + token;
+
+			const resp = await fetch(url, { ...options, headers });
+
+			let raw = "";
+			try { raw = await resp.text(); } catch (_) {}
+
+			let data = null;
+			try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
+
+			if (!resp.ok) {
+				const msg = (data && (data.detail || data.message)) ? (data.detail || data.message) : ("HTTP " + resp.status);
+				const err = new Error(msg);
+				err.status = resp.status;
+				err.data = data;
+				throw err;
+			}
+
+			return data;
+		}
+
+		function escapeHtml(s) {
+			return String(s)
+				.replaceAll("&", "&amp;")
+				.replaceAll("<", "&lt;")
+				.replaceAll(">", "&gt;")
+				.replaceAll('"', "&quot;")
+				.replaceAll("'", "&#039;");
+		}
+
+		// ---------------------------
+		// View switching
+		// ---------------------------
+		function showAuth() {
+			document.getElementById("authView").classList.remove("hidden");
+			document.getElementById("chatView").classList.add("hidden");
+			document.getElementById("whoamiPill").textContent = "не авторизован";
+		}
+
+		function showChat() {
+			document.getElementById("authView").classList.add("hidden");
+			document.getElementById("chatView").classList.remove("hidden");
+		}
+
+		function renderHeader() {
+			document.getElementById("apiBaseText").textContent = apiBaseResolved();
+			document.getElementById("docsLink").href = apiBaseResolved().replace(/\/$/, "") + "/docs";
+		}
+
+		// ---------------------------
+		// Auth
+		// ---------------------------
+		async function checkMe() {
+			const authLog = document.getElementById("authLog");
+			try {
+				const me = await apiFetch("/auth/me", { method: "GET" }); // :contentReference[oaicite:6]{index=6}
+				state.me = me;
+
+				document.getElementById("whoamiPill").textContent = `id=${me.id} @${me.username}`;
+				document.getElementById("profileName").textContent = me.username || "User";
+				document.getElementById("profileMeta").textContent = me.email ? me.email : ("id=" + me.id);
+				document.getElementById("avatarText").textContent = (me.username || "U").slice(0, 1).toUpperCase();
+				document.getElementById("sendHint").textContent = "from_user_id: " + me.id + " (из /auth/me)";
+
+				setLog(authLog, "Успешно: /auth/me\n" + JSON.stringify(me, null, 2));
+				showChat();
+
+				await bootstrapSidebar();
+				await loadAllMessages();
+			} catch (e) {
+				state.me = null;
+				setLog(authLog, "Не удалось /auth/me:\n" + e.message);
+				showAuth();
+			}
+		}
+
+		async function login() {
+			const authLog = document.getElementById("authLog");
+			const loginField = document.getElementById("loginField").value.trim();
+			const password = document.getElementById("loginPassword").value;
+
+			if (!loginField || !password) {
+				setLog(authLog, "Заполни логин и пароль.");
+				return;
+			}
+
+			// UserLogin мы не видим здесь, поэтому шлём и email, и username одинаково
+			const payload = { email: loginField, username: loginField, password };
+
+			try {
+				const tokenResp = await apiFetch("/auth/login", { method: "POST", body: JSON.stringify(payload) }); // :contentReference[oaicite:7]{index=7}
+				if (!tokenResp || !tokenResp.access_token) {
+					setLog(authLog, "Логин прошёл, но access_token не найден:\n" + JSON.stringify(tokenResp, null, 2));
+					return;
+				}
+				storage.token = tokenResp.access_token;
+				setLog(authLog, "Логин OK. Проверяю /auth/me...");
+				await checkMe();
+			} catch (e) {
+				setLog(authLog, "Ошибка логина:\n" + e.message);
+			}
+		}
+
+		async function register() {
+			const authLog = document.getElementById("authLog");
+			const email = document.getElementById("regEmail").value.trim();
+			const username = document.getElementById("regUsername").value.trim();
+			const password = document.getElementById("regPassword").value;
+
+			if (!email || !username || !password) {
+				setLog(authLog, "Заполни email, username и пароль.");
+				return;
+			}
+
+			try {
+				const user = await apiFetch("/auth/register", { method: "POST", body: JSON.stringify({ email, username, password }) }); // :contentReference[oaicite:8]{index=8}
+				setLog(authLog, "Регистрация OK:\n" + JSON.stringify(user, null, 2) + "\n\nТеперь можешь залогиниться.");
+			} catch (e) {
+				setLog(authLog, "Ошибка регистрации:\n" + e.message);
+			}
+		}
+
+		function logout() {
+			if (state.autoTimer) clearInterval(state.autoTimer);
+			state.autoTimer = null;
+			storage.clear();
+			state.me = null;
+			showAuth();
+			setLog(document.getElementById("authLog"), "Вышел. Токен очищен.");
+		}
+
+		// ---------------------------
+		// Sidebar data
+		// ---------------------------
+		async function loadChats() {
+			try {
+				const chats = await apiFetch("/chats/?skip=0&limit=100", { method: "GET" }); // :contentReference[oaicite:9]{index=9}
+				state.chats = Array.isArray(chats) ? chats : [];
+			} catch (_) {
+				state.chats = [];
+			}
+		}
+
+		async function loadUsers() {
+			// У тебя router подключает /users, но код user.py ты не прислал.
+			// Поэтому пробуем самый типичный GET /users/?skip&limit
+			try {
+				const users = await apiFetch("/users/?skip=0&limit=100", { method: "GET" }); // :contentReference[oaicite:10]{index=10}
+				state.users = Array.isArray(users) ? users : [];
+			} catch (_) {
+				state.users = [];
+			}
+		}
+
+		function setMode(mode) {
+			state.mode = mode;
+			const tabChats = document.getElementById("tabChats");
+			const tabUsers = document.getElementById("tabUsers");
+
+			if (mode === "chats") {
+				tabChats.classList.remove("bg-beige-100");
+				tabChats.classList.add("bg-white");
+				tabUsers.classList.remove("bg-white");
+				tabUsers.classList.add("bg-beige-100");
+			} else {
+				tabUsers.classList.remove("bg-beige-100");
+				tabUsers.classList.add("bg-white");
+				tabChats.classList.remove("bg-white");
+				tabChats.classList.add("bg-beige-100");
+			}
+
+			renderSidebarList();
+		}
+
+		function renderSidebarList() {
+			const listEl = document.getElementById("sidebarList");
+			const q = document.getElementById("sidebarSearch").value.trim().toLowerCase();
+
+			let items = [];
+			if (state.mode === "chats") {
+				items = state.chats.map(c => ({
+					type: "chat",
+					id: c.id,
+					title: (c.title != null ? String(c.title) : ("chat#" + c.id)),
+					sub: "id=" + c.id,
+					raw: c
+				}));
+			} else {
+				items = state.users.map(u => ({
+					type: "user",
+					id: u.id,
+					title: (u.username != null ? String(u.username) : ("user#" + u.id)),
+					sub: u.email ? String(u.email) : ("id=" + u.id),
+					raw: u
+				}));
+			}
+
+			if (q) {
+				items = items.filter(x =>
+					(x.title && x.title.toLowerCase().includes(q)) ||
+					(x.sub && x.sub.toLowerCase().includes(q))
+				);
+			}
+
+			listEl.innerHTML = "";
+			if (items.length === 0) {
+				listEl.innerHTML = `<div class="p-3 text-sm text-beige-700">Пусто.</div>`;
+				return;
+			}
+
+			for (const it of items) {
+				const btn = document.createElement("button");
+				btn.className = "w-full text-left px-4 py-3 border-b border-beige-100 hover:bg-beige-50 transition";
+				btn.innerHTML = `
+					<div class="font-medium text-sm">${escapeHtml(it.title)}</div>
+					<div class="text-xs text-beige-700">${escapeHtml(it.sub)}</div>
+				`;
+				btn.addEventListener("click", async () => {
+					state.selected = { type: it.type, data: it.raw };
+					await onSelect(it.type, it.raw);
+				});
+				listEl.appendChild(btn);
+			}
+		}
+
+		async function bootstrapSidebar() {
+			await Promise.all([loadChats(), loadUsers()]);
+			setMode("users");
+			document.getElementById("chatCreateJson").value = JSON.stringify({ title: "Test chat" }, null, 2);
+			renderSidebarList();
+		}
+
+		// ---------------------------
+		// Dialog / messages
+		// ---------------------------
+		function renderMessages(messages) {
+			const box = document.getElementById("messagesBox");
+			box.innerHTML = "";
+
+			if (!Array.isArray(messages) || messages.length === 0) {
+				box.innerHTML = `<div class="text-sm text-beige-700">Сообщений нет.</div>`;
+				return;
+			}
+
+			for (const m of messages) {
+				const id = m.id ?? "?";
+				const fromId = m.from_user_id ?? m.fromUserId ?? "?";
+				const toId = m.to_user_id ?? m.toUserId ?? "?";
+				const created = m.created_at ?? m.createdAt ?? "";
+				const text = m.text_message ?? m.text ?? m.message ?? JSON.stringify(m);
+
+				const isMine = state.me && String(fromId) === String(state.me.id);
+
+				const wrap = document.createElement("div");
+				wrap.className = "flex " + (isMine ? "justify-end" : "justify-start");
+
+				wrap.innerHTML = `
+					<div class="max-w-[75%] rounded-3xl border border-beige-200 ${isMine ? "bg-white" : "bg-beige-100"} px-4 py-3 shadow-sm">
+						<div class="text-xs text-beige-700 flex flex-wrap gap-2">
+							<span class="font-mono">#${escapeHtml(String(id))}</span>
+							<span>from <span class="font-mono">${escapeHtml(String(fromId))}</span></span>
+							<span>to <span class="font-mono">${escapeHtml(String(toId))}</span></span>
+							${created ? `<span class="font-mono">${escapeHtml(String(created))}</span>` : ""}
+						</div>
+						<div class="mt-1 text-sm whitespace-pre-wrap">${escapeHtml(String(text))}</div>
+					</div>
+				`;
+				box.appendChild(wrap);
+			}
+
+			box.scrollTop = box.scrollHeight;
+		}
+
+		async function loadAllMessages() {
+			const chatLog = document.getElementById("chatLog");
+			try {
+				const messages = await apiFetch("/messages/?skip=0&limit=50", { method: "GET" }); // :contentReference[oaicite:11]{index=11}
+				renderMessages(messages);
+				document.getElementById("dialogSub").textContent = "Режим: все сообщения";
+				setNotice(chatLog, null, "Сообщения: " + (Array.isArray(messages) ? messages.length : 0));
+			} catch (e) {
+				setNotice(chatLog, null, "Ошибка загрузки сообщений: " + e.message);
+			}
+		}
+
+		async function loadMessagesByUser(userId) {
+			const chatLog = document.getElementById("chatLog");
+			try {
+				const messages = await apiFetch("/messages/user/" + userId + "?skip=0&limit=50", { method: "GET" }); // :contentReference[oaicite:12]{index=12}
+				renderMessages(messages);
+				setNotice(chatLog, null, "Диалог с user_id=" + userId + ". Сообщения: " + (Array.isArray(messages) ? messages.length : 0));
+			} catch (e) {
+				setNotice(chatLog, null, "Ошибка загрузки диалога: " + e.message);
+			}
+		}
+
+		async function onSelect(type, data) {
+			const titleEl = document.getElementById("dialogTitle");
+			const subEl = document.getElementById("dialogSub");
+			const toUserId = document.getElementById("toUserId");
+
+			if (type === "user") {
+				titleEl.textContent = "Диалог: @" + (data.username ?? ("user#" + data.id));
+				subEl.textContent = "Загрузка сообщений пользователя...";
+				toUserId.value = data.id;
+				await loadMessagesByUser(data.id);
+				return;
+			}
+
+			if (type === "chat") {
+				titleEl.textContent = "Чат: " + (data.title ?? ("chat#" + data.id));
+				subEl.textContent = "Для сообщений по chat_id нужен новый эндпоинт (например GET /chats/{id}/messages).";
+				document.getElementById("messagesBox").innerHTML = `
+					<div class="text-sm text-beige-700">
+						Пока backend не отдаёт сообщения конкретного чата.<br />
+						Сейчас доступно только: <span class="font-mono">GET /messages/</span> и <span class="font-mono">GET /messages/user/{user_id}</span>. :contentReference[oaicite:13]{index=13}
+					</div>
+				`;
+				return;
+			}
+		}
+
+		async function createChat() {
+			const chatLog = document.getElementById("chatLog");
+			const raw = document.getElementById("chatCreateJson").value.trim();
+			if (!raw) {
+				setNotice(chatLog, null, "Вставь JSON для создания чата.");
+				return;
+			}
+
+			let payload = null;
+			try { payload = JSON.parse(raw); }
+			catch (e) {
+				setNotice(chatLog, null, "Невалидный JSON: " + e.message);
+				return;
+			}
+
+			try {
+				const created = await apiFetch("/chats/", { method: "POST", body: JSON.stringify(payload) }); // :contentReference[oaicite:14]{index=14}
+				setNotice(chatLog, null, "Чат создан:\n" + JSON.stringify(created, null, 2));
+				await loadChats();
+				if (state.mode === "chats") renderSidebarList();
+			} catch (e) {
+				setNotice(chatLog, null, "Ошибка создания чата: " + e.message);
+			}
+		}
+
+		async function sendMessage() {
+			const chatLog = document.getElementById("chatLog");
+			if (!state.me || !state.me.id) {
+				setNotice(chatLog, null, "Нужно залогиниться (нет /auth/me).");
+				return;
+			}
+
+			const toUserIdRaw = document.getElementById("toUserId").value.trim();
+			const text = document.getElementById("messageText").value;
+
+			if (!toUserIdRaw) {
+				setNotice(chatLog, null, "Заполни to_user_id.");
+				return;
+			}
+			if (!text.trim()) {
+				setNotice(chatLog, null, "Введи текст.");
+				return;
+			}
+
+			// По контроллеру видно TODO: пока from_user_id приходит в payload. :contentReference[oaicite:15]{index=15}
+			const payload = {
+				from_user_id: Number(state.me.id),
+				to_user_id: Number(toUserIdRaw),
+				text_message: text
+			};
+
+			try {
+				const result = await apiFetch("/messages/create", { method: "POST", body: JSON.stringify(payload) }); // :contentReference[oaicite:16]{index=16}
+				setNotice(chatLog, null, "Отправлено:\n" + JSON.stringify(result, null, 2));
+				document.getElementById("messageText").value = "";
+
+				// Если выбран пользователь - перезагружаем диалог с ним
+				if (state.selected && state.selected.type === "user") {
+					await loadMessagesByUser(state.selected.data.id);
+				} else {
+					await loadAllMessages();
+				}
+			} catch (e) {
+				setNotice(chatLog, null, "Ошибка отправки: " + e.message);
+			}
+		}
+
+		function toggleAuto() {
+			const btn = document.getElementById("btnAuto");
+			const isOn = btn.getAttribute("data-on") === "1";
+
+			if (isOn) {
+				btn.setAttribute("data-on", "0");
+				btn.textContent = "Авто: выкл";
+				if (state.autoTimer) clearInterval(state.autoTimer);
+				state.autoTimer = null;
+				return;
+			}
+
+			btn.setAttribute("data-on", "1");
+			btn.textContent = "Авто: вкл";
+
+			state.autoTimer = setInterval(async () => {
+				try {
+					if (state.selected && state.selected.type === "user") {
+						await loadMessagesByUser(state.selected.data.id);
+					} else {
+						await loadAllMessages();
+					}
+				} catch (_) {}
+			}, 2500);
+		}
+
+		// ---------------------------
+		// UI bindings
+		// ---------------------------
+		function bindUI() {
+			// API base input
+			const apiBaseInput = document.getElementById("apiBase");
+			state.apiBase = storage.apiBase;
+			apiBaseInput.value = state.apiBase;
+			apiBaseInput.addEventListener("change", () => {
+				state.apiBase = apiBaseInput.value.trim();
+				storage.apiBase = state.apiBase;
+				renderHeader();
+			});
+			renderHeader();
+
+			// Auth buttons
+			document.getElementById("btnLogin").addEventListener("click", login);
+			document.getElementById("btnRegister").addEventListener("click", register);
+			document.getElementById("btnCheckMe").addEventListener("click", checkMe);
+
+			// Profile menu
+			const menuBtn = document.getElementById("btnProfileMenu");
+			const menu = document.getElementById("profileMenu");
+			menuBtn.addEventListener("click", () => {
+				menu.classList.toggle("hidden");
+			});
+			document.addEventListener("click", (e) => {
+				if (!menu.contains(e.target) && !menuBtn.contains(e.target)) {
+					menu.classList.add("hidden");
+				}
+			});
+			document.getElementById("btnLogout").addEventListener("click", logout);
+			document.getElementById("btnSettings").addEventListener("click", () => {
+				alert("Настройки можно сделать позже (тема, API Base, авто-обновление, и т.д.).");
+			});
+
+			// Tabs
+			document.getElementById("tabChats").addEventListener("click", () => setMode("chats"));
+			document.getElementById("tabUsers").addEventListener("click", () => setMode("users"));
+			document.getElementById("btnReloadSidebar").addEventListener("click", async () => {
+				await Promise.all([loadChats(), loadUsers()]);
+				renderSidebarList();
+			});
+			document.getElementById("sidebarSearch").addEventListener("input", renderSidebarList);
+
+			// Create chat
+			document.getElementById("btnCreateChat").addEventListener("click", createChat);
+
+			// Messages
+			document.getElementById("btnLoadAllMessages").addEventListener("click", loadAllMessages);
+			document.getElementById("btnAuto").addEventListener("click", toggleAuto);
+			document.getElementById("btnSend").addEventListener("click", sendMessage);
+			document.getElementById("messageText").addEventListener("keydown", (e) => {
+				if (e.key === "Enter" && !e.shiftKey) {
+					e.preventDefault();
+					sendMessage();
+				}
+			});
+		}
+
+		(async function start() {
+			bindUI();
+			if (storage.token) {
+				await checkMe();
+			} else {
+				showAuth();
+			}
+		})();
+	</script>
+</body>
+</html>

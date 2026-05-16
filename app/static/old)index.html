@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beige Messenger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f1e8;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 350px;
+            background: #e8e4dc;
+            border-right: 1px solid #d4cfc4;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: #d4cfc4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            color: #5c5a56;
+        }
+
+        .user-info {
+            padding: 15px 20px;
+            border-bottom: 1px solid #d4cfc4;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #c4bfb4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5c5a56;
+            font-weight: bold;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #d4cfc4;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-item:hover {
+            background: #d4cfc4;
+        }
+
+        .chat-item.active {
+            background: #c4bfb4;
+        }
+
+        .chat-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .chat-item-name {
+            font-weight: 600;
+            color: #5c5a56;
+        }
+
+        .chat-item-time {
+            font-size: 12px;
+            color: #8c8a86;
+        }
+
+        .chat-item-last-message {
+            font-size: 14px;
+            color: #7c7a76;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .new-chat-btn {
+            margin: 15px 20px;
+            padding: 12px;
+            background: #5c5a56;
+            color: #f5f1e8;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background: #4c4a46;
+        }
+
+        /* Main Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f5f1e8;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: #e8e4dc;
+            border-bottom: 1px solid #d4cfc4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-name {
+            font-weight: 600;
+            color: #5c5a56;
+        }
+
+        .chat-header-status {
+            font-size: 12px;
+            color: #8c8a86;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.sent {
+            background: #5c5a56;
+            color: #f5f1e8;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received {
+            background: #e8e4dc;
+            color: #5c5a56;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .message-input-area {
+            padding: 20px;
+            background: #e8e4dc;
+            border-top: 1px solid #d4cfc4;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d4cfc4;
+            border-radius: 20px;
+            background: #f5f1e8;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .message-input:focus {
+            border-color: #5c5a56;
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: #5c5a56;
+            color: #f5f1e8;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #4c4a46;
+        }
+
+        .send-btn:disabled {
+            background: #8c8a86;
+            cursor: not-allowed;
+        }
+
+        /* Auth Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #f5f1e8;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #5c5a56;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #5c5a56;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d4cfc4;
+            border-radius: 8px;
+            background: #e8e4dc;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #5c5a56;
+        }
+
+        .form-btn {
+            width: 100%;
+            padding: 12px;
+            background: #5c5a56;
+            color: #f5f1e8;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .form-btn:hover {
+            background: #4c4a46;
+        }
+
+        .modal-switch {
+            text-align: center;
+            margin-top: 15px;
+            color: #7c7a76;
+            font-size: 14px;
+        }
+
+        .modal-switch a {
+            color: #5c5a56;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #c44c4c;
+            color: #f5f1e8;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #a43c3c;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error-message {
+            color: #c44c4c;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .no-chat-selected {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #8c8a86;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal active">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">Вход</h2>
+            <form id="authForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group" id="usernameGroup" style="display: none;">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="username">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="form-btn" id="authBtn">Войти</button>
+            </form>
+            <p class="modal-switch">
+                <span id="switchText">Нет аккаунта?</span>
+                <a id="switchAuth" onclick="toggleAuthMode()">Зарегистрироваться</a>
+            </p>
+            <p class="error-message" id="authError"></p>
+        </div>
+    </div>
+
+    <!-- Create Chat Modal -->
+    <div id="createChatModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Новый чат</h2>
+            <form id="createChatForm">
+                <div class="form-group">
+                    <label>Название чата</label>
+                    <input type="text" id="chatTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>ID пользователя</label>
+                    <input type="number" id="chatUserId" required>
+                </div>
+                <div class="form-group">
+                    <label>Тип чата</label>
+                    <input type="number" id="chatType" value="1" required>
+                </div>
+                <button type="submit" class="form-btn">Создать</button>
+                <button type="button" class="form-btn" onclick="closeCreateChatModal()" style="background: #8c8a86; margin-top: 10px;">Отмена</button>
+            </form>
+            <p class="error-message" id="createChatError"></p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="container hidden">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>📱 Beige Messenger</h1>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">А</div>
+                <div>
+                    <div id="userName">Артём</div>
+                    <div style="font-size: 12px; color: #8c8a86;">онлайн</div>
+                </div>
+            </div>
+            <button class="new-chat-btn" onclick="openCreateChatModal()">+ Новый чат</button>
+            <div class="chat-list" id="chatList">
+                <!-- Chats will be loaded here -->
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div id="noChatSelected" class="no-chat-selected">
+                Выберите чат для начала общения
+            </div>
+            <div id="chatContent" class="hidden" style="display: flex; flex-direction: column; height: 100%;">
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <div class="user-avatar" id="chatAvatar">М</div>
+                        <div>
+                            <div class="chat-header-name" id="chatName">Мария К.</div>
+                            <div class="chat-header-status" id="chatStatus">была в сети 5 минут назад</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Messages will be loaded here -->
+                </div>
+                <div class="message-input-area">
+                    <input type="text" class="message-input" id="messageInput" placeholder="Введите сообщение..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">Отправить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_URL = 'http://localhost:8000';
+        
+        // State
+        let currentUser = null;
+        let currentChat = null;
+        let chats = [];
+        let isLoginMode = true;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+        });
+
+        // Auth Functions
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('modalTitle').textContent = isLoginMode ? 'Вход' : 'Регистрация';
+            document.getElementById('authBtn').textContent = isLoginMode ? 'Войти' : 'Зарегистрироваться';
+            document.getElementById('switchText').textContent = isLoginMode ? 'Нет аккаунта?' : 'Есть аккаунт?';
+            document.getElementById('switchAuth').textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
+            document.getElementById('usernameGroup').style.display = isLoginMode ? 'none' : 'block';
+            document.getElementById('authError').textContent = '';
+        }
+
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const username = document.getElementById('username').value;
+
+            try {
+                if (isLoginMode) {
+                    await login(email, password);
+                } else {
+                    await register(email, username, password);
+                }
+            } catch (error) {
+                document.getElementById('authError').textContent = error.message;
+            }
+        });
+
+        async function login(email, password) {
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail?.[0]?.msg || 'Ошибка входа');
+            }
+
+            const data = await response.json();
+            currentUser = data;
+            localStorage.setItem('user', JSON.stringify(data));
+            showApp();
+        }
+
+        async function register(email, username, password) {
+            const response = await fetch(`${API_URL}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, username, password })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail?.[0]?.msg || 'Ошибка регистрации');
+            }
+
+            const data = await response.json();
+            currentUser = data;
+            localStorage.setItem('user', JSON.stringify(data));
+            showApp();
+        }
+
+        function checkAuth() {
+            const stored = localStorage.getItem('user');
+            if (stored) {
+                currentUser = JSON.parse(stored);
+                showApp();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            currentUser = null;
+            currentChat = null;
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('authModal').classList.add('active');
+            document.getElementById('authForm').reset();
+        }
+
+        function showApp() {
+            document.getElementById('authModal').classList.remove('active');
+            document.getElementById('app').classList.remove('hidden');
+            
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.username || 'Пользователь';
+                document.getElementById('userAvatar').textContent = (currentUser.username || 'U')[0].toUpperCase();
+            }
+            
+            loadChats();
+        }
+
+        // Chat Functions
+        async function loadChats() {
+            try {
+                const response = await fetch(`${API_URL}/chats/`, {
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    chats = await response.json();
+                    renderChatList();
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки чатов:', error);
+            }
+        }
+
+        function renderChatList() {
+            const chatList = document.getElementById('chatList');
+            chatList.innerHTML = '';
+
+            if (chats.length === 0) {
+                chatList.innerHTML = '<div style="padding: 20px; text-align: center; color: #8c8a86;">Нет чатов</div>';
+                return;
+            }
+
+            chats.forEach(chat => {
+                const div = document.createElement('div');
+                div.className = `chat-item ${currentChat?.id === chat.id ? 'active' : ''}`;
+                div.onclick = () => selectChat(chat);
+                div.innerHTML = `
+                    <div class="chat-item-header">
+                        <span class="chat-item-name">${chat.title}</span>
+                        <span class="chat-item-time">${formatTime(new Date())}</span>
+                    </div>
+                    <div class="chat-item-last-message">Нажмите для открытия</div>
+                `;
+                chatList.appendChild(div);
+            });
+        }
+
+        function selectChat(chat) {
+            currentChat = chat;
+            document.getElementById('noChatSelected').classList.add('hidden');
+            document.getElementById('chatContent').classList.remove('hidden');
+            document.getElementById('chatContent').style.display = 'flex';
+            
+            document.getElementById('chatName').textContent = chat.title;
+            document.getElementById('chatAvatar').textContent = chat.title[0].toUpperCase();
+            
+            renderChatList();
+            loadMessages();
+        }
+
+        async function loadMessages() {
+            if (!currentChat) return;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/user/${currentChat.id}`, {
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    const messages = await response.json();
+                    renderMessages(messages);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки сообщений:', error);
+            }
+        }
+
+        function renderMessages(messages) {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = '';
+
+            if (!messages || messages.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #8c8a86; padding: 20px;">Нет сообщений</div>';
+                return;
+            }
+
+            messages.forEach(msg => {
+                const div = document.createElement('div');
+                const isSent = msg.from_user_id === currentUser?.id;
+                div.className = `message ${isSent ? 'sent' : 'received'}`;
+                div.innerHTML = `
+                    ${msg.text_message}
+                    <div class="message-time">${formatTime(new Date(msg.created_at || Date.now()))}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (!text || !currentChat) return;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text_message: text,
+                        from_user_id: currentUser.id,
+                        to_chat_id: currentChat.id
+                    })
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    loadMessages();
+                }
+            } catch (error) {
+                console.error('Ошибка отправки сообщения:', error);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Create Chat Modal
+        function openCreateChatModal() {
+            document.getElementById('createChatModal').classList.add('active');
+            document.getElementById('createChatError').textContent = '';
+        }
+
+        function closeCreateChatModal() {
+            document.getElementById('createChatModal').classList.remove('active');
+            document.getElementById('createChatForm').reset();
+        }
+
+        document.getElementById('createChatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('chatTitle').value;
+            const to_user_id = parseInt(document.getElementById('chatUserId').value);
+            const chat_type = parseInt(document.getElementById('chatType').value);
+
+            try {
+                const response = await fetch(`${API_URL}/chats/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title,
+                        from_user_id: currentUser.id,
+                        to_user_id,
+                        chat_type
+                    })
+                });
+
+                if (response.ok) {
+                    closeCreateChatModal();
+                    loadChats();
+                } else {
+                    const error = await response.json();
+                    document.getElementById('createChatError').textContent = error.detail?.[0]?.msg || 'Ошибка создания чата';
+                }
+            } catch (error) {
+                document.getElementById('createChatError').textContent = error.message;
+            }
+        });
+
+        // Utility Functions
+        function formatTime(date) {
+            return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Auto-refresh messages every 5 seconds
+        setInterval(() => {
+            if (currentChat) {
+                loadMessages();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

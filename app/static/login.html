@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход · Beige Messenger</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* те же бежевые кастомные оттенки */
+        .bg-beige-50 { background-color: #faf7f2; }
+        .bg-beige-100 { background-color: #f5efe8; }
+        .bg-beige-200 { background-color: #ede3d9; }
+        .bg-beige-300 { background-color: #e0d2c4; }
+        .border-beige-200 { border-color: #ede3d9; }
+        .text-beige-800 { color: #5e4b3c; }
+        .placeholder-beige-400::placeholder { color: #d6c5b8; }
+        .focus\:ring-beige-300:focus { --tw-ring-color: #e0d2c4; }
+    </style>
+</head>
+<body class="bg-beige-100 font-sans antialiased flex items-center justify-center min-h-screen p-4">
+
+    <!-- основная карточка входа — мягкая, с полупрозрачностью и тенью -->
+    <div class="w-full max-w-md bg-white/70 backdrop-blur-sm rounded-3xl shadow-xl border border-beige-200 p-8">
+        <!-- заголовок и приветствие -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-beige-200 text-beige-800 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </div>
+            <h1 class="text-2xl font-semibold text-beige-800">Добро пожаловать</h1>
+            <p class="text-sm text-beige-600 mt-1">Войдите в свой аккаунт, чтобы продолжить</p>
+        </div>
+
+        <!-- форма авторизации -->
+        <form class="space-y-5">
+            <!-- поле email / имя пользователя -->
+            <div>
+                <label class="block text-sm font-medium text-beige-700 mb-1">Email или логин</label>
+                <input type="text" placeholder="example@mail.com" 
+                       class="w-full bg-beige-50 border border-beige-200 rounded-xl py-3 px-4 text-beige-800 placeholder-beige-400 focus:outline-none focus:ring-2 focus:ring-beige-300 focus:border-transparent transition">
+            </div>
+
+            <!-- поле пароля -->
+            <div>
+                <label class="block text-sm font-medium text-beige-700 mb-1">Пароль</label>
+                <input type="password" placeholder="••••••••" 
+                       class="w-full bg-beige-50 border border-beige-200 rounded-xl py-3 px-4 text-beige-800 placeholder-beige-400 focus:outline-none focus:ring-2 focus:ring-beige-300 focus:border-transparent transition">
+            </div>
+
+            <!-- дополнительные опции: запомнить меня и ссылка на восстановление -->
+            <div class="flex items-center justify-between text-sm">
+                <label class="flex items-center space-x-2 text-beige-700">
+                    <input type="checkbox" class="rounded border-beige-300 text-beige-500 focus:ring-beige-300">
+                    <span>Запомнить меня</span>
+                </label>
+                <a href="#" class="text-beige-600 hover:text-beige-800 underline underline-offset-2 transition">Забыли пароль?</a>
+            </div>
+
+            <!-- кнопка входа -->
+            <button type="submit" 
+                    class="w-full bg-beige-300 hover:bg-beige-400 text-beige-800 font-medium py-3 rounded-xl transition shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-beige-300 focus:ring-offset-2">
+                Войти
+            </button>
+
+            <!-- разделитель (необязательно) -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-beige-200"></div>
+                </div>
+                <div class="relative flex justify-center text-xs">
+                    <span class="px-3 bg-white/70 text-beige-500">или</span>
+                </div>
+            </div>
+
+            <!-- ссылка на регистрацию -->
+            <p class="text-center text-sm text-beige-600">
+                Нет аккаунта?
+                <a href="#" class="font-medium text-beige-800 hover:underline underline-offset-2">Зарегистрироваться</a>
+            </p>
+        </form>
+
+        <!-- "войти как гость" для демо (опционально) -->
+        <div class="mt-6 text-center">
+            <a href="#" class="text-xs text-beige-500 hover:text-beige-700 transition">продолжить как гость →</a>
+        </div>
+    </div>
+
+    <!-- маленькая подпись внизу (опционально) -->
+    <div class="absolute bottom-4 text-beige-400 text-xs">beige messenger · вход</div>
+</body>
+</html>

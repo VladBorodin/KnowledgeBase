@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наполнение базы знаний</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        button.secondary {
+            background-color: #6c757d;
+        }
+        
+        button.secondary:hover {
+            background-color: #5a6268;
+        }
+
+        button.small {
+            padding: 5px 10px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .modal-header {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #aaa;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .notification {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>База знаний</h1>
+    
+    <form id="knowledgeForm">
+        <!-- Департамент -->
+        <div class="form-group">
+            <label for="departmentSelect">Департамент</label>
+            <div class="input-group">
+                <select id="departmentSelect" required>
+                    <option value="">-- Выберите департамент --</option>
+                </select>
+                <button type="button" class="secondary small" onclick="openModal('deptModal')">+ Новый</button>
+            </div>
+        </div>
+
+        <!-- Категория -->
+        <div class="form-group">
+            <label for="categorySelect">Категория</label>
+            <div class="input-group">
+                <select id="categorySelect" required disabled>
+                    <option value="">-- Сначала выберите департамент --</option>
+                </select>
+                <button type="button" class="secondary small" onclick="openCategoryModal()" id="btnAddCategory" disabled>+ Новая</button>
+            </div>
+        </div>
+
+        <!-- Название -->
+        <div class="form-group">
+            <label for="titleInput">Название блока знаний</label>
+            <input type="text" id="titleInput" placeholder="Введите заголовок" required>
+        </div>
+
+        <!-- Содержимое -->
+        <div class="form-group">
+            <label for="contentInput">Содержимое</label>
+            <textarea id="contentInput" placeholder="Введите текст статьи..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">Сохранить в базе</button>
+    </form>
+
+    <div id="notification" class="notification"></div>
+</div>
+
+<!-- Модальное окно: Создание департамента -->
+<div id="deptModal" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('deptModal')">&times;</span>
+        <h3 class="modal-header">Новый департамент</h3>
+        <form id="createDeptForm">
+            <div class="form-group">
+                <label for="newDeptName">Название департамента</label>
+                <input type="text" id="newDeptName" required placeholder="Например: Отдел продаж">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary" onclick="closeModal('deptModal')">Отмена</button>
+                <button type="submit">Создать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модальное окно: Создание категории -->
+<div id="catModal" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('catModal')">&times;</span>
+        <h3 class="modal-header">Новая категория</h3>
+        <form id="createCatForm">
+            <div class="form-group">
+                <label for="newCatName">Название категории</label>
+                <input type="text" id="newCatName" required placeholder="Например: FAQ">
+            </div>
+            <p style="font-size: 12px; color: #666;">Категория будет создана для департамента: <b id="currentDeptName"></b></p>
+            <div class="modal-footer">
+                <button type="button" class="secondary" onclick="closeModal('catModal')">Отмена</button>
+                <button type="submit">Создать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Конфигурация API (предполагается, что фронтенд на том же домене или вы настроили CORS)
+    const API_BASE_URL = ''; // Если API на другом адресе, укажите здесь, например 'http://localhost:8000'
+
+    // Элементы DOM
+    const deptSelect = document.getElementById('departmentSelect');
+    const catSelect = document.getElementById('categorySelect');
+    const btnAddCategory = document.getElementById('btnAddCategory');
+    const knowledgeForm = document.getElementById('knowledgeForm');
+    const notificationDiv = document.getElementById('notification');
+
+    // Данные
+    let departments = [];
+    let categories = [];
+
+    // === Инициализация ===
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchDepartments();
+        fetchCategories();
+    });
+
+    // === Обработчики событий ===
+
+    // Смена департамента -> фильтрация категорий
+    deptSelect.addEventListener('change', (e) => {
+        const deptId = parseInt(e.target.value);
+        updateCategorySelect(deptId);
+        
+        // Разблокировка кнопки добавления категории
+        if (deptId) {
+            catSelect.disabled = false;
+            btnAddCategory.disabled = false;
+        } else {
+            catSelect.disabled = true;
+            btnAddCategory.disabled = true;
+        }
+    });
+
+    // Отправка формы создания статьи
+    knowledgeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const payload = {
+            title: document.getElementById('titleInput').value,
+            content: document.getElementById('contentInput').value,
+            category_id: parseInt(catSelect.value)
+        };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/knowledge/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showNotification('Статья успешно создана!', 'success');
+                knowledgeForm.reset();
+                catSelect.innerHTML = '<option value="">-- Выберите категорию --</option>';
+                catSelect.disabled = true;
+                btnAddCategory.disabled = true;
+                deptSelect.value = "";
+            } else {
+                const err = await response.json();
+                showNotification(`Ошибка: ${err.detail || 'Не удалось создать'}`, 'error');
+            }
+        } catch (err) {
+            showNotification('Ошибка сети', 'error');
+        }
+    });
+
+    // Создание департамента
+    document.getElementById('createDeptForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newDeptName').value;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/departments/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title })
+            });
+
+            if (response.ok) {
+                showNotification('Департамент создан', 'success');
+                closeModal('deptModal');
+                document.getElementById('newDeptName').value = '';
+                await fetchDepartments(); // Обновляем список
+            } else {
+                showNotification('Ошибка создания департамента', 'error');
+            }
+        } catch (err) {
+            showNotification('Ошибка сети', 'error');
+        }
+    });
+
+    // Создание категории
+    document.getElementById('createCatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newCatName').value;
+        const department_id = parseInt(deptSelect.value);
+
+        if (!department_id) {
+            alert('Сначала выберите департамент');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/categories/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, department_id })
+            });
+
+            if (response.ok) {
+                showNotification('Категория создана', 'success');
+                closeModal('catModal');
+                document.getElementById('newCatName').value = '';
+                await fetchCategories(); // Обновляем список
+                updateCategorySelect(department_id); // Обновляем отображение в select
+            } else {
+                showNotification('Ошибка создания категории', 'error');
+            }
+        } catch (err) {
+            showNotification('Ошибка сети', 'error');
+        }
+    });
+
+    // === Вспомогательные функции ===
+
+    async function fetchDepartments() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/departments/`);
+            if (response.ok) {
+                departments = await response.json();
+                renderDepartments();
+            }
+        } catch (e) { console.error('Failed to fetch departments', e); }
+    }
+
+    async function fetchCategories() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/categories/`);
+            if (response.ok) {
+                categories = await response.json();
+                // Если уже выбран департамент, обновляем категории
+                if (deptSelect.value) {
+                    updateCategorySelect(parseInt(deptSelect.value));
+                }
+            }
+        } catch (e) { console.error('Failed to fetch categories', e); }
+    }
+
+    function renderDepartments() {
+        deptSelect.innerHTML = '<option value="">-- Выберите департамент --</option>';
+        departments.forEach(dept => {
+            const option = document.createElement('option');
+            option.value = dept.id;
+            option.textContent = dept.title;
+            deptSelect.appendChild(option);
+        });
+    }
+
+    function updateCategorySelect(deptId) {
+        catSelect.innerHTML = '<option value="">-- Выберите категорию --</option>';
+        
+        const filtered = categories.filter(cat => cat.department_id === deptId);
+        
+        if (filtered.length === 0) {
+            catSelect.innerHTML = '<option value="">Нет категорий</option>';
+        } else {
+            filtered.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.title;
+                catSelect.appendChild(option);
+            });
+        }
+    }
+
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function openCategoryModal() {
+        const selectedDeptId = deptSelect.value;
+        if (!selectedDeptId) return;
+        
+        const selectedDept = departments.find(d => d.id == selectedDeptId);
+        document.getElementById('currentDeptName').textContent = selectedDept ? selectedDept.title : '';
+        openModal('catModal');
+    }
+
+    function showNotification(message, type) {
+        notificationDiv.textContent = message;
+        notificationDiv.className = `notification ${type}`;
+        notificationDiv.style.display = 'block';
+        
+        setTimeout(() => {
+            notificationDiv.style.display = 'none';
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>
