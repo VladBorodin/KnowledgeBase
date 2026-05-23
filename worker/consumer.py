@@ -42,7 +42,29 @@ def create_consumer() -> Consumer:
 
 def deserialize_message(message_value: bytes) -> dict[str, Any]:
 	try:
-		return json.loads(message_value.decode("utf-8"))
+		decoded_message_value = message_value.decode("utf-8").strip()
+
+		logger.info("Kafka raw message bytes: %r", message_value)
+		logger.info("Kafka decoded message: %s", decoded_message_value)
+
+		try:
+			loaded_message = json.loads(decoded_message_value)
+
+			if isinstance(loaded_message, dict):
+				return loaded_message
+
+			if isinstance(loaded_message, str):
+				return {
+					"file_path": loaded_message
+				}
+
+			raise ValueError(f"Неподдерживаемый формат JSON-сообщения: {type(loaded_message)}")
+
+		except json.JSONDecodeError:
+			return {
+				"file_path": decoded_message_value
+			}
+
 	except Exception as exception:
 		raise ValueError(f"Не удалось десериализовать сообщение Kafka: {exception}") from exception
 
@@ -50,6 +72,16 @@ def deserialize_message(message_value: bytes) -> dict[str, Any]:
 def get_document_by_payload(database_session: Session, payload: dict[str, Any]) -> Document | None:
 	document_id = payload.get("document_id")
 	document_uuid = payload.get("document_uuid")
+
+	file_path = payload.get("file_path")
+
+	if file_path:
+		return (
+			database_session
+			.query(Document)
+			.filter(Document.document_file_path == str(file_path))
+			.first()
+		)
 
 	if document_uuid:
 		return (
@@ -81,10 +113,19 @@ def get_document_by_payload(database_session: Session, payload: dict[str, Any]) 
 
 
 def download_document(path: str) -> bytes:
-	document_path = Path(path)
+	project_root_path = Path(__file__).resolve().parents[1]
+	normalized_document_path = Path(path.replace("\\", "/"))
+
+	if normalized_document_path.is_absolute():
+		document_path = normalized_document_path
+	else:
+		document_path = project_root_path / normalized_document_path
+
+	logger.info("Путь документа из БД: %s", path)
+	logger.info("Полный путь документа: %s", document_path.resolve())
 
 	if not document_path.exists():
-		raise FileNotFoundError(f"Файл не найден: {document_path}")
+		raise FileNotFoundError(f"Файл не найден: {document_path.resolve()}")
 
 	with open(document_path, "rb") as document_file:
 		return document_file.read()

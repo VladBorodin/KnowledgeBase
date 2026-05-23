@@ -1,14 +1,22 @@
 from pathlib import Path
+from docling.document_converter import DocumentConverter
+from markitdown import MarkItDown
 
 # Класс сервиса для преобразования в Markdown
 
 class MarkdownConverterService:
 	# Преобразование документа в Markdown
 	def convert_to_markdown(self, file_path: str) -> str:
-		file = Path(file_path)
+		project_root_path = Path(__file__).resolve().parents[2]
+		normalized_file_path = Path(file_path.replace("\\", "/"))
+
+		if normalized_file_path.is_absolute():
+			file = normalized_file_path
+		else:
+			file = project_root_path / normalized_file_path
 
 		if not file.exists():
-			raise FileNotFoundError(f"Файл не найден: {file_path}")
+			raise FileNotFoundError(f"Файл не найден: {file.resolve()}")
 
 		try:
 			return self._convert_with_docling(file)
@@ -24,7 +32,6 @@ class MarkdownConverterService:
 
 	# Конвертаци в Markdown при помощи DocLing
 	def _convert_with_docling(self, file: Path) -> str:
-		from docling.document_converter import DocumentConverter
 
 		converter = DocumentConverter()
 		result = converter.convert(str(file))
@@ -35,7 +42,6 @@ class MarkdownConverterService:
 
 	# Приватный метод - Конвертация в Markdown при помощи MarkItDown
 	def _convert_with_markitdown(self, file: Path) -> str:
-		from markitdown import MarkItDown
 
 		converter = MarkItDown()
 		result = converter.convert(str(file))

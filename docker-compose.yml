@@ -7,13 +7,13 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 
+      POSTGRES_PASSWORD: 123
       POSTGRES_DB: web_chat
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d   # опционально: папка с SQL-скриптами для инициализации
+      - ./init-scripts:/docker-entrypoint-initdb.d
     networks:
       - app-network
 
